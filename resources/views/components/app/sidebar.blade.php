@@ -63,6 +63,8 @@
                             </div>
                         </a>
                     </li>
+                </ul>
+            </div>
 
                     <!-- Kelola Pengguna (Hanya Admin) -->
                     @if(auth()->user()?->role === 'admin')
@@ -131,7 +133,16 @@
                             </div>
                         </a>
                     </li>
+                </ul>
+            </div>
 
+            <!-- Transaksi -->
+            <div>
+                <h3 class="text-xs uppercase text-gray-400 dark:text-gray-500 font-semibold pl-3">
+                    <span class="hidden lg:block lg:sidebar-expanded:hidden 2xl:hidden text-center w-6" aria-hidden="true">•••</span>
+                    <span class="lg:hidden lg:sidebar-expanded:block 2xl:block">Transaksi</span>
+                </h3>
+                <ul class="mt-3">
                     <!-- Hasil Panen -->
                     @php $isHasilPanen = request()->routeIs('hasil-panen.index', 'hasil-panen.create', 'hasil-panen.edit'); @endphp
                     <li class="px-3 py-2 rounded-lg transition duration-150 {{ $isHasilPanen ? 'bg-sawit-600 text-white shadow-xs' : 'hover:bg-white/8 text-white/80 hover:text-white' }}">
@@ -159,6 +170,31 @@
                     </li>
                 </ul>
             </div>
+
+            <!-- Sistem (Khusus Admin) -->
+            @if(auth()->user()->role === 'admin')
+            <div>
+                <h3 class="text-xs uppercase text-gray-400 dark:text-gray-500 font-semibold pl-3">
+                    <span class="hidden lg:block lg:sidebar-expanded:hidden 2xl:hidden text-center w-6" aria-hidden="true">•••</span>
+                    <span class="lg:hidden lg:sidebar-expanded:block 2xl:block">Sistem</span>
+                </h3>
+                <ul class="mt-3">
+                    <!-- Kelola Pengguna -->
+                    <li class="mb-1 last:mb-0">
+                        <a class="block text-gray-500/90 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 truncate transition duration-150 @if(request()->routeIs('admin.pengguna.*')) text-gray-800 dark:text-gray-200 @endif" href="{{ route('admin.pengguna.index') }}">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center truncate">
+                                    <svg class="w-3 h-3 shrink-0 fill-current text-gray-400 dark:text-gray-500 mr-2" viewBox="0 0 12 12">
+                                        <path d="M6 0a6 6 0 1 1 0 12A6 6 0 0 1 6 0Zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+                                    </svg>
+                                    <span class="text-sm font-medium">Kelola Pengguna</span>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            @endif
 
             <!-- Akun -->
             <div>
