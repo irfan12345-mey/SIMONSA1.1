@@ -24,4 +24,14 @@ class Kebun extends Model
     {
         return $this->belongsTo(Pengguna::class, 'id_pemilik', 'id_pengguna');
     }
+
+    public function blok()
+    {
+        return $this->hasMany(Blok::class, 'id_kebun', 'id_kebun');
+    }
+
+    public function penugasanPetugas()
+    {
+        return $this->hasMany(PetugasKebun::class, 'id_kebun', 'id_kebun');
+    }
 }

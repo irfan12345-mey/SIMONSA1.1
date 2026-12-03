@@ -60,8 +60,8 @@ return [
     'features' => [
         Features::termsAndPrivacyPolicy(),
         Features::profilePhotos(),
-        Features::api(),
-        Features::teams(['invitations' => true]),
+        // Features::api(), // <--- DINONAKTIFKAN UNTUK MENCEGAH ERROR TOKEN
+        // Features::teams(['invitations' => true]), // <--- Bisa dinonaktifkan jika tidak pakai fitur tim
         Features::accountDeletion(),
     ],
 

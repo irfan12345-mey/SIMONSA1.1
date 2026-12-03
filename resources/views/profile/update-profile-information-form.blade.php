@@ -28,8 +28,8 @@
 
                 <!-- Current Profile Photo -->
                 <div class="mt-2" x-show="! photoPreview">
-                    <!-- PERBAIKAN: Gunakan auth()->user() -->
-                    <img src="{{ auth()->user()->profile_photo_url }}" alt="{{ auth()->user()->nama }}" class="rounded-full h-20 w-20 object-cover border-2 border-gray-200">
+                    <!-- PERBAIKAN: Tambahkan ?t=time() agar cache browser ter-reset -->
+                    <img src="{{ auth()->user()->profile_photo_url }}?t={{ time() }}" alt="{{ auth()->user()->nama }}" class="rounded-full h-20 w-20 object-cover border-2 border-gray-200">
                 </div>
 
                 <!-- New Profile Photo Preview -->
