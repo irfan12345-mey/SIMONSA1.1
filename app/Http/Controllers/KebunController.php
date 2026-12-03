@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kebun;
+use App\Models\Pengguna;
+use App\Models\PetugasKebun;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -11,32 +13,74 @@ class KebunController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        $query = Kebun::with('pemilik');
+        $isAdmin = $user->role === 'admin';
+        $isPetugas = $user->role === 'petugas';
+
+        $query = Kebun::with('pemilik')->withCount('blok');
 
         // Filter berdasarkan Role
-        if ($user->role === 'admin') {
-            // Admin melihat semua
+        $activePemilikId = null;
+        if ($isAdmin) {
+            // Admin melihat semua kebun
+        } elseif ($isPetugas) {
+            // Petugas hanya melihat kebun yang sudah disetujui oleh pemilik kebun (fokus ke pemilik aktif jika dipilih)
+            $activePemilikId = $user->activePemilikId();
+            $approvedKebunIds = $user->approvedKebunIds($activePemilikId);
+            $query->whereIn('id_kebun', $approvedKebunIds);
         } else {
+            // Pemilik hanya melihat kebun miliknya sendiri
             $query->where('id_pemilik', $user->id_pengguna);
         }
 
-        // Fitur Pencarian
+        // Fitur Pencarian (dibungkus closure agar tidak membocorkan filter role)
         if ($request->filled('search')) {
-            $query->where('nama_kebun', 'like', '%' . $request->search . '%')
-                  ->orWhere('lokasi', 'like', '%' . $request->search . '%');
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_kebun', 'like', '%' . $search . '%')
+                    ->orWhere('lokasi', 'like', '%' . $search . '%');
+            });
         }
 
         $kebuns = $query->get();
-        $isAdmin = $user->role === 'admin';
 
-        return view('pages.kebun.index', compact('kebuns', 'isAdmin'));
+        if ($isPetugas) {
+            $pemiliks = Pengguna::where('role', 'pemilik')
+                ->where('status_akun', 'aktif')
+                ->with(['kebun' => function ($q) {
+                    $q->orderBy('nama_kebun');
+                }])
+                ->orderBy('nama')
+                ->get();
+
+            $riwayatPengajuan = PetugasKebun::with(['pemilik', 'kebun'])
+                ->where('id_petugas', $user->id_pengguna)
+                ->latest()
+                ->get();
+
+            $approvedPemiliks = $user->approvedPemiliks();
+
+            return view('pages.kebun.index', compact(
+                'kebuns',
+                'isAdmin',
+                'isPetugas',
+                'pemiliks',
+                'riwayatPengajuan',
+                'approvedPemiliks',
+                'activePemilikId'
+            ));
+        }
+
+        $pendingPetugasCount = $user->role === 'pemilik'
+            ? PetugasKebun::where('id_pemilik', $user->id_pengguna)->where('status', 'menunggu')->count()
+            : 0;
+
+        return view('pages.kebun.index', compact('kebuns', 'isAdmin', 'isPetugas', 'pendingPetugasCount'));
     }
 
     public function create()
     {
-        // Cek jika yang akses adalah admin, tolak
-        if (Auth::user()->role === 'admin') {
-            abort(403, 'Admin tidak diizinkan menambah data kebun.');
+        if (Auth::user()->role !== 'pemilik') {
+            abort(403, 'Hanya Pemilik Kebun yang diizinkan menambah data kebun.');
         }
 
         return view('pages.kebun.create');
@@ -44,9 +88,8 @@ class KebunController extends Controller
 
     public function store(Request $request)
     {
-        // Cek jika yang akses adalah admin, tolak
-        if (Auth::user()->role === 'admin') {
-            abort(403, 'Admin tidak diizinkan menyimpan data kebun.');
+        if (Auth::user()->role !== 'pemilik') {
+            abort(403, 'Hanya Pemilik Kebun yang diizinkan menyimpan data kebun.');
         }
 
         $request->validate([
@@ -67,8 +110,7 @@ class KebunController extends Controller
 
     public function edit(Kebun $kebun)
     {
-        // Cek jika admin ATAU jika pemilik bukan dia yang punya kebun ini
-        if (Auth::user()->role === 'admin' || $kebun->id_pemilik !== Auth::user()->id_pengguna) {
+        if (Auth::user()->role !== 'pemilik' || $kebun->id_pemilik !== Auth::user()->id_pengguna) {
             abort(403, 'Anda tidak memiliki akses untuk mengedit data ini.');
         }
 
@@ -77,8 +119,7 @@ class KebunController extends Controller
 
     public function update(Request $request, Kebun $kebun)
     {
-        // Cek jika admin ATAU jika pemilik bukan dia yang punya kebun ini
-        if (Auth::user()->role === 'admin' || $kebun->id_pemilik !== Auth::user()->id_pengguna) {
+        if (Auth::user()->role !== 'pemilik' || $kebun->id_pemilik !== Auth::user()->id_pengguna) {
             abort(403, 'Anda tidak memiliki akses untuk mengubah data ini.');
         }
 
@@ -88,15 +129,14 @@ class KebunController extends Controller
             'keterangan' => 'nullable|string',
         ]);
 
-        $kebun->update($request->all());
+        $kebun->update($request->only(['nama_kebun', 'lokasi', 'keterangan']));
 
         return redirect()->route('kebun.index')->with('success', 'Data kebun berhasil diperbarui.');
     }
 
     public function destroy(Kebun $kebun)
     {
-        // Cek jika admin ATAU jika pemilik bukan dia yang punya kebun ini
-        if (Auth::user()->role === 'admin' || $kebun->id_pemilik !== Auth::user()->id_pengguna) {
+        if (Auth::user()->role !== 'pemilik' || $kebun->id_pemilik !== Auth::user()->id_pengguna) {
             abort(403, 'Anda tidak memiliki akses untuk menghapus data ini.');
         }
 

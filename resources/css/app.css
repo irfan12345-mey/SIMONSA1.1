@@ -84,6 +84,19 @@
   --color-yellow-900: #4f3d0e;
   --color-yellow-950: #342809;
 
+  /* Tema Kelapa Sawit (CPO Amber & Warm Earth) */
+  --color-sawit-50: #fdf8f0;
+  --color-sawit-100: #faeed9;
+  --color-sawit-200: #f3dab2;
+  --color-sawit-300: #e9bf7e;
+  --color-sawit-400: #dc9a43;
+  --color-sawit-500: #c87a1d;
+  --color-sawit-600: #a85e14;
+  --color-sawit-700: #874712;
+  --color-sawit-800: #6e3916;
+  --color-sawit-900: #5b3016;
+  --color-sawit-950: #331708;
+
   --font-inter: "Inter", "sans-serif";
 
   --text-xs: 0.75rem;
@@ -132,6 +145,87 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
+    border-color: var(--card-border, #DCE2DA);
+  }
+
+  /* 1. Warna Dasar Bersama (Light Mode) */
+  :root {
+    --app-bg: #EDF1EC;
+    --card-bg: #FFFFFF;
+    --card-border: #D2DBD0;
+    --text-primary: #1A241E;
+    --text-secondary: #54645A;
+  }
+
+  .dark {
+    --app-bg: #0D0F0E;
+    --card-bg: #171A19;
+    --card-border: #2C312F;
+    --text-primary: #F3F4F6;
+    --text-secondary: #9CA3AF;
+  }
+
+  /* 2. Pemilik Kebun: Palm Gold & Olive */
+  :root,
+  [data-role="pemilik"] {
+    --color-sawit-50: #fcf8f0;
+    --color-sawit-100: #F7EBD9;
+    --color-sawit-200: #efd6b0;
+    --color-sawit-300: #e3bc82;
+    --color-sawit-400: #d59d4d;
+    --color-sawit-500: #C88228;
+    --color-sawit-600: #C88228;
+    --color-sawit-700: #9A5F14;
+    --color-sawit-800: #7d4c11;
+    --color-sawit-900: #5E4B26;
+    --color-sawit-950: #363529;
+    --role-sidebar-bg: #363529;
+    --role-sidebar-dark-bg: #27261d;
+    --role-banner-from: #363529;
+    --role-banner-to: #5E4B26;
+    --role-badge-bg: #F7EBD9;
+    --role-badge-text: #9A5F14;
+  }
+
+  /* 2. Petugas Kebun: Fresh Palm Sage */
+  [data-role="petugas"] {
+    --color-sawit-50: #f2f7f4;
+    --color-sawit-100: #E1EDE6;
+    --color-sawit-200: #c3dbcd;
+    --color-sawit-300: #9bc2aa;
+    --color-sawit-400: #6d9e80;
+    --color-sawit-500: #3A6B4C;
+    --color-sawit-600: #3A6B4C;
+    --color-sawit-700: #285238;
+    --color-sawit-800: #21422e;
+    --color-sawit-900: #3C5E4B;
+    --color-sawit-950: #2B3E34;
+    --role-sidebar-bg: #2B3E34;
+    --role-sidebar-dark-bg: #1e2c25;
+    --role-banner-from: #2B3E34;
+    --role-banner-to: #3C5E4B;
+    --role-badge-bg: #E1EDE6;
+    --role-badge-text: #285238;
+  }
+
+  /* 2. Admin / Mandor: Muted Slate Teal */
+  [data-role="admin"] {
+    --color-sawit-50: #f0f6f7;
+    --color-sawit-100: #DFECEE;
+    --color-sawit-200: #bfd9dd;
+    --color-sawit-300: #92bec5;
+    --color-sawit-400: #5e9aa4;
+    --color-sawit-500: #356F78;
+    --color-sawit-600: #356F78;
+    --color-sawit-700: #224E55;
+    --color-sawit-800: #1c3f45;
+    --color-sawit-900: #34575E;
+    --color-sawit-950: #27383B;
+    --role-sidebar-bg: #27383B;
+    --role-sidebar-dark-bg: #1b282a;
+    --role-banner-from: #27383B;
+    --role-banner-to: #34575E;
+    --role-badge-bg: #DFECEE;
+    --role-badge-text: #224E55;
   }
 }
